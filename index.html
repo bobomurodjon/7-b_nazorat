@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-B Sinf — EduSystem</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f172a;--sidebar:#1e293b;--card:#1e293b;
+  --blue:#3b82f6;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--purple:#a855f7;
+  --text:#f1f5f9;--text2:#94a3b8;--border:#334155;
+}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:28px}
+
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.header h1{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+.header h1 span{background:var(--blue);padding:4px 14px;border-radius:8px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);text-align:center}
+.stat-num{font-size:26px;font-weight:700;margin-bottom:4px}
+.stat-lbl{font-size:12px;color:var(--text2)}
+
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 14px;color:var(--text);font-size:14px;outline:none;width:240px}
+.search:focus{border-color:var(--blue)}
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border)}
+
+.table-wrap{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{padding:12px 16px;text-align:left;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;background:rgba(255,255,255,0.03);font-weight:500}
+td{padding:12px 16px;font-size:14px;border-top:1px solid var(--border)}
+tr:hover td{background:rgba(255,255,255,0.03)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(34,197,94,0.15);color:var(--green)}
+.badge-blue{background:rgba(59,130,246,0.15);color:var(--blue)}
+.badge-yellow{background:rgba(245,158,11,0.15);color:var(--yellow)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--red)}
+.num{color:var(--text2);font-size:12px}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--sidebar);border-radius:16px;padding:28px;width:460px;border:1px solid var(--border)}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:20px}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px}
+.form-row input,.form-row select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;outline:none}
+.form-row input:focus{border-color:var(--blue)}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+.notif{position:fixed;top:24px;right:24px;background:var(--green);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:200;transform:translateX(200%);transition:transform 0.3s}
+.notif.show{transform:translateX(0)}
+
+.grade-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+.grade-modal-bg.show{display:flex}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎓 EduSystem <span>6-B sinf</span></h1>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-green" onclick="openModal()">+ Yangi talaba</button>
+    <button class="btn btn-outline" onclick="printList()">🖨 Chop etish</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-total" style="color:var(--blue)">26</div><div class="stat-lbl">Jami o'quvchi</div></div>
+  <div class="stat"><div class="stat-num" id="s-boys" style="color:var(--blue)">—</div><div class="stat-lbl">O'g'il bolalar</div></div>
+  <div class="stat"><div class="stat-num" id="s-girls" style="color:var(--purple)">—</div><div class="stat-lbl">Qiz bolalar</div></div>
+  <div class="stat"><div class="stat-num" id="s-avg" style="color:var(--green)">—</div><div class="stat-lbl">O'rtacha baho</div></div>
+</div>
+
+<div class="toolbar">
+  <input class="search" placeholder="🔍 Ism bo'yicha qidirish..." oninput="search(this.value)">
+  <button class="btn btn-outline" onclick="filterGender('all')">Barchasi</button>
+  <button class="btn btn-outline" onclick="filterGender('o\'g\'il')">O'g'illar</button>
+  <button class="btn btn-outline" onclick="filterGender('qiz')">Qizlar</button>
+  <button class="btn btn-blue" onclick="openGrades()">📝 Baholar jurnali</button>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <tr>
+      <th>#</th>
+      <th>Ism Familiya</th>
+      <th>Jinsi</th>
+      <th>O'rtacha baho</th>
+      <th>Davomat</th>
+      <th>Status</th>
+      <th>Amal</th>
+    </tr>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<!-- ADD STUDENT MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>➕ Yangi o'quvchi qo'shish</h3>
+    <div class="form-row"><label>To'liq ism</label><input id="m-name" placeholder="Familiya Ism Sharif"></div>
+    <div class="form-2">
+      <div class="form-row"><label>Jinsi</label>
+        <select id="m-gender"><option value="o'g'il">O'g'il</option><option value="qiz">Qiz</option></select>
+      </div>
+      <div class="form-row"><label>Tug'ilgan yil</label><input id="m-birth" type="number" min="2010" max="2015" placeholder="2012"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeModal()">Bekor</button>
+      <button class="btn btn-blue" onclick="addStudent()">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRADES MODAL -->
+<div class="grade-modal-bg" id="grade-modal">
+  <div class="modal" style="width:700px;max-height:80vh;overflow-y:auto">
+    <h3>📝 Baholar jurnali — 6-B</h3>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <select id="grade-subject" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none">
+        <option>Matematika</option><option>Ona tili</option><option>Adabiyot</option>
+        <option>Tarix</option><option>Ingliz tili</option><option>Biologiya</option>
+        <option>Geografiya</option><option>Jismoniy tarbiya</option><option>Musiqa</option>
+      </select>
+      <button class="btn btn-blue" onclick="renderGradeTable()">Ko'rsatish</button>
+      <button class="btn btn-green" onclick="saveGrades()">💾 Saqlash</button>
+      <button class="btn btn-outline" onclick="closeGrades()">✕ Yopish</button>
+    </div>
+    <table>
+      <tr><th>#</th><th>Ism</th><th>1-chorak</th><th>2-chorak</th><th>3-chorak</th><th>4-chorak</th><th>Yillik</th></tr>
+      <tbody id="grade-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="notif" id="notif">✓ Saqlandi</div>
+
+<script>
+let students = [
+  {id:1, name:"Abdunazarov Bobomurod Alisher o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:2, name:"Abduvaliyeva Muslima Murod qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:3, name:"Abirqulov Otabek Abduvali o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:4, name:"Asatullayev Firdavs Bunyod o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:5, name:"Asatullayeva Shodiyona Sanjar qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:6, name:"Asrordjonov Alisher Kamoliddin o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:7, name:"Baxromqulov Bakir Xayotjon o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:8, name:"Baxtiyorov Behruzjon Baxrom o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:9, name:"Djurayev Ibrohim Zafar o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:10, name:"Ergasheva Madinabonu O'lmas qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:11, name:"Israilov Ibrohimjon Ismatulla o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:12, name:"Lazizov Toshpulatjon Laziz o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:13, name:"Muratova Farangiz Askar qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:14, name:"Mustafakulov Ozodbek Umid o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:15, name:"Normatov Javohir Baxtiyor o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:16, name:"Ruzmatov Sardor Dilshod o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:17, name:"Salimov Fazliddin Baxriddinovich", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:18, name:"Sunnatullayeva Bibisora Olim qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:19, name:"Tulkinov Sheryor Sherzodovich o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:20, name:"Uktamov Fayoz Farrux o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:21, name:"Urazaliyeva Durdona Xushnid qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:22, name:"Usmonova O'g'iloy Dilmurod qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:23, name:"Xolmo'minov Sardorjon Ravshan o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:24, name:"Xolmurzayev Abduxoliq Ulmas o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+  {id:25, name:"Shayimova E'zoza Jahongir qizi", gender:"qiz", birth:2012, gpa:0, att:100},
+  {id:26, name:"Shukurov Umidjon Farxod o'g'li", gender:"o'g'il", birth:2012, gpa:0, att:100},
+];
+
+let grades = {};
+
+function getGender(s){ return s.gender==="qiz" ? "Qiz" : "O'g'il"; }
+function getBadge(g){ return g>=4.5?'badge-green':g>=3.5?'badge-blue':g>=2.5?'badge-yellow':'badge-red'; }
+function getStatus(g){ return g>=4.5?"A'lo":g>=3.5?"Yaxshi":g>=2.5?"Qoniqarli":g>0?"Qoniqarsiz":"—"; }
+
+function updateStats(list){
+  const boys = list.filter(s=>s.gender==="o'g'il").length;
+  const girls = list.filter(s=>s.gender==="qiz").length;
+  const withGpa = list.filter(s=>s.gpa>0);
+  const avg = withGpa.length ? (withGpa.reduce((a,s)=>a+s.gpa,0)/withGpa.length).toFixed(1) : "—";
+  document.getElementById('s-total').textContent = list.length;
+  document.getElementById('s-boys').textContent = boys;
+  document.getElementById('s-girls').textContent = girls;
+  document.getElementById('s-avg').textContent = avg;
+}
+
+function render(list){
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = list.map((s,i)=>`
+    <tr>
+      <td class="num">${i+1}</td>
+      <td><b>${s.name}</b></td>
+      <td>${getGender(s)}</td>
+      <td>${s.gpa>0?'<b>'+s.gpa+'</b> ⭐':"<span style='color:var(--text2)'>—</span>"}</td>
+      <td>${s.att}%</td>
+      <td><span class="badge ${getBadge(s.gpa)}">${getStatus(s.gpa)}</span></td>
+      <td>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 10px;margin-right:4px" onclick="editAtt(${s.id})">📅</button>
+        <button class="btn btn-outline" style="font-size:11px;padding:4px 10px;color:var(--red)" onclick="del(${s.id})">🗑</button>
+      </td>
+    </tr>`).join('');
+  updateStats(list);
+}
+
+function search(q){ render(q ? students.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())) : students); }
+function filterGender(g){ render(g==='all' ? students : students.filter(s=>s.gender===g)); }
+
+function openModal(){ document.getElementById('modal').classList.add('show'); }
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+function addStudent(){
+  const name = document.getElementById('m-name').value.trim();
+  if(!name) return;
+  students.push({id:Date.now(), name, gender:document.getElementById('m-gender').value, birth:parseInt(document.getElementById('m-birth').value)||2012, gpa:0, att:100});
+  closeModal();
+  render(students);
+  notif('Qo\'shildi ✓');
+}
+
+function del(id){
+  if(!confirm('O\'chirilsinmi?')) return;
+  students = students.filter(s=>s.id!==id);
+  render(students);
+  notif('O\'chirildi');
+}
+
+function editAtt(id){
+  const s = students.find(x=>x.id===id);
+  const v = prompt(s.name+'\nDavomat (%) kiriting:', s.att);
+  if(v===null) return;
+  s.att = Math.min(100, Math.max(0, parseInt(v)||0));
+  render(students);
+  notif('Davomat yangilandi ✓');
+}
+
+function openGrades(){
+  document.getElementById('grade-modal').classList.add('show');
+  renderGradeTable();
+}
+function closeGrades(){ document.getElementById('grade-modal').classList.remove('show'); }
+
+function renderGradeTable(){
+  const subj = document.getElementById('grade-subject').value;
+  if(!grades[subj]) grades[subj]={};
+  const tbody = document.getElementById('grade-tbody');
+  tbody.innerHTML = students.map((s,i)=>{
+    const g = grades[subj][s.id]||{q1:'',q2:'',q3:'',q4:''};
+    const yillik = [g.q1,g.q2,g.q3,g.q4].filter(x=>x).length
+      ? Math.round([g.q1,g.q2,g.q3,g.q4].filter(x=>x).reduce((a,b)=>a+parseInt(b),0)/[g.q1,g.q2,g.q3,g.q4].filter(x=>x).length)
+      : '';
+    return `<tr>
+      <td class="num">${i+1}</td>
+      <td style="font-size:13px">${s.name}</td>
+      ${['q1','q2','q3','q4'].map(q=>`<td><input data-id="${s.id}" data-q="${q}" value="${g[q]}" type="number" min="1" max="5" style="width:50px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:13px;text-align:center;outline:none" oninput="updateGrade(${s.id},'${q}',this.value,'${subj}')"></td>`).join('')}
+      <td><b style="color:${yillik>=4?'var(--green)':yillik>=3?'var(--yellow)':'var(--red)'}">${yillik||'—'}</b></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateGrade(id, q, val, subj){
+  if(!grades[subj]) grades[subj]={};
+  if(!grades[subj][id]) grades[subj][id]={q1:'',q2:'',q3:'',q4:''};
+  grades[subj][id][q] = val;
+  // update gpa
+  const s = students.find(x=>x.id===id);
+  let total=0, count=0;
+  Object.values(grades).forEach(sg=>{
+    if(sg[id]){
+      const vals=[sg[id].q1,sg[id].q2,sg[id].q3,sg[id].q4].filter(x=>x);
+      if(vals.length){total+=vals.reduce((a,b)=>a+parseInt(b),0)/vals.length; count++;}
+    }
+  });
+  if(count) s.gpa = parseFloat((total/count).toFixed(1));
+}
+
+function saveGrades(){
+  render(students);
+  renderGradeTable();
+  notif('Baholar saqlandi ✓');
+}
+
+function printList(){
+  window.print();
+}
+
+function notif(msg){
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'), 2500);
+}
+
+render(students);
+</script>
+</body>
+</html>
